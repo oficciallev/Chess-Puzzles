@@ -23,9 +23,9 @@
       --success-color: #10b981;
       --text-color: #f3f4f6;
       --text-muted: #9ca3af;
-      --highlight-color: rgba(99, 102, 241, 0.6);
-      --selected-square: rgba(16, 185, 129, 0.6);
-      --hint-square: rgba(245, 158, 11, 0.7);
+      --selected-square: rgba(16, 185, 129, 0.55);
+      --hint-square: rgba(245, 158, 11, 0.75);
+      --last-move: rgba(99, 102, 241, 0.35);
     }
 
     body {
@@ -115,6 +115,10 @@
       background-color: var(--hint-square) !important;
     }
 
+    .square-last-move {
+      background-color: var(--last-move) !important;
+    }
+
     .status-box {
       width: 100%;
       max-width: 400px;
@@ -124,7 +128,6 @@
       min-height: 24px;
       margin-bottom: 12px;
       color: var(--text-muted);
-      transition: all 0.2s;
     }
 
     .status-success { color: var(--success-color); font-size: 16px; font-weight: 700; }
@@ -197,26 +200,19 @@
     }
     .hidden { display: none !important; }
 
-    /* Banner for solved puzzle */
     .win-banner {
       position: absolute;
       top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(16, 185, 129, 0.95);
+      background: rgba(16, 185, 129, 0.96);
       color: #fff;
-      padding: 14px 24px;
-      border-radius: 12px;
+      padding: 16px 28px;
+      border-radius: 14px;
       font-weight: 700;
       font-size: 18px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
       pointer-events: none;
-      z-index: 10;
-      animation: popIn 0.3s ease-out;
-    }
-
-    @keyframes popIn {
-      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
-      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      z-index: 20;
     }
   </style>
 </head>
@@ -254,7 +250,7 @@
     </div>
   </div>
 
-  <!-- Board -->
+  <!-- Board Container -->
   <div id="board-container">
     <div id="board" style="width: 100%;"></div>
     <div id="winBanner" class="win-banner hidden">✓ Задача решена! (+10)</div>
@@ -307,11 +303,13 @@
     if (tg) { tg.ready(); tg.expand(); }
 
     const i18n = {
-      ru: { rating: "Рейтинг", streak: "Серия", turn: "Ход", whiteTurn: "Ваш ход (Белые)", blackTurn: "Ваш ход (Черные)", hint: "Подсказка", solution: "Решение", next: "Следующая задача", analysis: "Анализ", modalTitle: "Ваш рейтинг", modalDesc: "Выбери пресет или введи свой рейтинг:", novice: "Новичок", amateur: "Любитель", pro: "Опытный", master: "Мастер", start: "Сохранить", correct: "🎉 Задача решена! (+10 к рейтингу)", tryAgain: "Неверный ход. Попробуйте еще раз!", wrong: "Вторая ошибка! (-1 к рейтингу)", yourTurn: "Ваш ход! Поставьте мат или выиграйте материал.", hintMsg: "Походите фигурой с поля ", solutionMsg: "Сделайте подсвеченный ход на доске", loading: "Поиск задачи...", analysisActive: "Режим свободного анализа", winBanner: "✓ Задача решена! (+10)" },
-      en: { rating: "Rating", streak: "Streak", turn: "Turn", whiteTurn: "Your move (White)", blackTurn: "Your move (Black)", hint: "Hint", solution: "Solution", next: "Next Puzzle", analysis: "Analysis", modalTitle: "Your Rating", modalDesc: "Select preset or enter rating:", novice: "Novice", amateur: "Amateur", pro: "Pro", master: "Master", start: "Save", correct: "🎉 Solved! (+10 rating)", tryAgain: "Wrong move. Try again!", wrong: "Second mistake! (-1 rating)", yourTurn: "Your turn! Find checkmate or gain material.", hintMsg: "Move piece from square ", solutionMsg: "Make highlighted move on board", loading: "Finding puzzle...", analysisActive: "Free analysis mode", winBanner: "✓ Solved! (+10)" },
-      he: { rating: "דירוג", streak: "רצף", turn: "תור", whiteTurn: "תורך (לבן)", blackTurn: "תורך (שחור)", hint: "רמז", solution: "פתרון", next: "חידה הבאה", analysis: "ניתוח", modalTitle: "הדירוג שלך", modalDesc: "בחר רמה או הזן דירוג:", novice: "מתחיל", amateur: "חובבן", pro: "מתקדם", master: "מאסטר", start: "שמור", correct: "🎉 נפתר בהצלחה! (+10)", tryAgain: "מהלך שגוי. נסה שוב!", wrong: "טעות שנייה! (-1)", yourTurn: "התור שלך! מצא מט או יתרון חומרי.", hintMsg: "הזז את הכלי מ משבצת ", solutionMsg: "בצע את המהלך המודגש על הלוח", loading: "טוען חידה...", analysisActive: "מצב ניתוח חופשי", winBanner: "✓ נפתר בהצלחה! (+10)" }
+      ru: { rating: "Рейтинг", streak: "Серия", turn: "Ход", whiteTurn: "Ваш ход (Белые)", blackTurn: "Ваш ход (Черные)", hint: "Подсказка", solution: "Решение", next: "Следующая задача", analysis: "Анализ", modalTitle: "Ваш рейтинг", modalDesc: "Выбери пресет или введи свой рейтинг:", novice: "Новичок", amateur: "Любитель", pro: "Опытный", master: "Мастер", start: "Сохранить", correct: "🎉 Задача решена! (+10 к рейтингу)", tryAgain: "Неверный ход. Попробуйте еще раз!", wrong: "Вторая ошибка! (-1 к рейтингу)", yourTurn: "Ваш ход! Найдите лучший вариант.", hintMsg: "Походите фигурой с поля ", solutionMsg: "Сделайте подсвеченный ход на доске", loading: "Загрузка базы задач...", analysisActive: "Режим свободного анализа", winBanner: "✓ Задача решена! (+10)", solvedTurn: "Решено" },
+      en: { rating: "Rating", streak: "Streak", turn: "Turn", whiteTurn: "Your move (White)", blackTurn: "Your move (Black)", hint: "Hint", solution: "Solution", next: "Next Puzzle", analysis: "Analysis", modalTitle: "Your Rating", modalDesc: "Select preset or enter rating:", novice: "Novice", amateur: "Amateur", pro: "Pro", master: "Master", start: "Save", correct: "🎉 Solved! (+10 rating)", tryAgain: "Wrong move. Try again!", wrong: "Second mistake! (-1 rating)", yourTurn: "Your turn! Find the best move.", hintMsg: "Move piece from square ", solutionMsg: "Make highlighted move on board", loading: "Loading puzzle database...", analysisActive: "Free analysis mode", winBanner: "✓ Solved! (+10)", solvedTurn: "Solved" },
+      he: { rating: "דירוג", streak: "רצף", turn: "תור", whiteTurn: "תורך (לבן)", blackTurn: "תורך (שחור)", hint: "רמז", solution: "פתרון", next: "חידה הבאה", analysis: "ניתוח", modalTitle: "הדירוג שלך", modalDesc: "בחר רמה או הזן דירוג:", novice: "מתחיל", amateur: "חובבן", pro: "מתקדם", master: "מאסטר", start: "שמור", correct: "🎉 נפתר בהצלחה! (+10)", tryAgain: "מהלך שגוי. נסה שוב!", wrong: "טעות שנייה! (-1)", yourTurn: "התור שלך! מצא את המהלך הטוב ביותר.", hintMsg: "הזז את הכלי ממשבצת ", solutionMsg: "בצע את המהלך המודגש על הלוח", loading: "טוען מאגר חידות...", analysisActive: "מצב ניתוח חופשי", winBanner: "✓ נפתר בהצלחה! (+10)", solvedTurn: "נפתר" }
     };
 
+    let puzzlesDB = null;
+    let solvedIds = new Set();
     let currentLang = 'ru';
     let userRating = 1200;
     let userStreak = 0;
@@ -322,7 +320,8 @@
     let isPuzzleActive = false;
     let isAnalysisMode = false;
     let selectedSquare = null;
-    let hintSquare = null;
+    let hintSquares = [];
+    let lastMoveSquares = [];
     let currentPuzzleMistakes = 0;
     let playerColor = 'white';
 
@@ -334,21 +333,43 @@
       }
     }
 
-    window.onload = () => { loadUserData(); };
+    window.onload = async () => {
+      loadUserData();
+      document.getElementById('status').innerText = i18n[currentLang].loading;
+      try {
+        const res = await fetch('puzzles.json');
+        puzzlesDB = await res.json();
+        loadNextPuzzle();
+      } catch (err) {
+        document.getElementById('status').innerText = "Ошибка загрузки puzzles.json";
+      }
+    };
 
     function loadUserData() {
       const localRating = localStorage.getItem('userRating');
+      const localLang = localStorage.getItem('userLang');
+      const savedSolved = localStorage.getItem('solvedIds');
+      if (savedSolved) {
+        try { solvedIds = new Set(JSON.parse(savedSolved)); } catch (e) {}
+      }
+      if (localLang) {
+        currentLang = localLang;
+        document.getElementById('langSelect').value = currentLang;
+        changeLanguage(currentLang, false);
+      }
       if (localRating) {
         userRating = parseInt(localRating);
         userStreak = parseInt(localStorage.getItem('userStreak') || 0);
         document.getElementById('ratingModal').classList.add('hidden');
       }
-      initGame();
+      updateUI();
     }
 
     function saveUserData() {
       localStorage.setItem('userRating', userRating);
       localStorage.setItem('userStreak', userStreak);
+      localStorage.setItem('userLang', currentLang);
+      localStorage.setItem('solvedIds', JSON.stringify([...solvedIds]));
     }
 
     function openRatingModal() {
@@ -373,11 +394,11 @@
         saveUserData();
         updateUI();
         closeRatingModal();
-        loadNextPuzzle();
+        if (puzzlesDB) loadNextPuzzle();
       }
     }
 
-    function changeLanguage(lang) {
+    function changeLanguage(lang, save = true) {
       currentLang = lang;
       const t = i18n[lang];
       document.body.dir = lang === 'he' ? 'rtl' : 'ltr';
@@ -400,18 +421,18 @@
       
       updateUI();
       updateTurnText();
+      if (save) saveUserData();
     }
 
     function updateTurnText() {
-      if (!isPuzzleActive) return;
+      if (!puzzleData) return;
+      if (!isPuzzleActive) {
+        document.getElementById('val-turn').innerText = i18n[currentLang].solvedTurn;
+        return;
+      }
       const turnText = playerColor === 'white' ? i18n[currentLang].whiteTurn : i18n[currentLang].blackTurn;
       document.getElementById('val-turn').innerText = turnText;
       document.getElementById('status').innerText = i18n[currentLang].yourTurn;
-    }
-
-    function initGame() {
-      updateUI();
-      loadNextPuzzle();
     }
 
     function updateUI() {
@@ -420,41 +441,43 @@
     }
 
     function clearHighlights() {
-      $('#board .square-55d63').removeClass('square-selected square-hint');
+      $('#board .square-55d63').removeClass('square-selected square-hint square-last-move');
     }
 
-    async function loadNextPuzzle() {
+    function renderHighlights() {
+      clearHighlights();
+      lastMoveSquares.forEach(sq => $(`#board .square-${sq}`).addClass('square-last-move'));
+      if (selectedSquare) $(`#board .square-${selectedSquare}`).addClass('square-selected');
+      hintSquares.forEach(sq => $(`#board .square-${sq}`).addClass('square-hint'));
+    }
+
+    function loadNextPuzzle() {
+      if (!puzzlesDB) return;
+
+      document.getElementById('winBanner').classList.add('hidden');
       const statusEl = document.getElementById('status');
       const nextBtn = document.getElementById('btn-next');
       
-      document.getElementById('winBanner').classList.add('hidden');
       statusEl.className = "status-box";
-      statusEl.innerText = i18n[currentLang].loading;
       nextBtn.classList.remove('btn-success');
       document.getElementById('btn-analysis').classList.add('hidden');
       
       isAnalysisMode = false;
       currentPuzzleMistakes = 0;
       selectedSquare = null;
-      hintSquare = null;
+      hintSquares = [];
+      lastMoveSquares = [];
       clearHighlights();
 
-      try {
-        const res = await fetch(`https://lichess.org/api/puzzle/next`);
-        const data = await res.json();
-        puzzleData = {
-          fen: data.puzzle.fen,
-          moves: data.puzzle.solution,
-          rating: data.puzzle.rating
-        };
-      } catch (e) {
-        puzzleData = {
-          fen: "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
-          moves: ["c4f7", "e8f7"],
-          rating: userRating
-        };
-      }
+      // Подбираем корзину под текущий рейтинг игрока (400..2400)
+      const clamped = Math.max(400, Math.min(2400, Math.floor(userRating / 100) * 100));
+      const bucket = puzzlesDB[String(clamped)] || puzzlesDB["1200"];
+      
+      // Фильтруем еще не решенные задачи
+      let available = bucket.filter(p => !solvedIds.has(p.id));
+      if (available.length === 0) available = bucket;
 
+      puzzleData = available[Math.floor(Math.random() * available.length)];
       setupPuzzle();
     }
 
@@ -463,9 +486,8 @@
       currentMoveIndex = 0;
       isPuzzleActive = true;
 
-      // Четкая ориентация доски: игроком выступает тот, кто делает 2-й ход (moves[1]) в решении
-      const firstMoveColor = game.turn();
-      playerColor = firstMoveColor === 'w' ? 'black' : 'white';
+      // В базе Lichess moves[0] — ход соперника. Игрок играет за противоположный цвет
+      playerColor = game.turn() === 'w' ? 'black' : 'white';
       
       const config = {
         draggable: true,
@@ -484,76 +506,66 @@
         board.position(puzzleData.fen);
       }
 
-      setTimeout(() => { attachSquareClicks(); }, 100);
-
-      // Вводный ход противника
-      const opponentMove = puzzleData.moves[0];
-      const from = opponentMove.substring(0, 2);
-      const to = opponentMove.substring(2, 4);
-      const promo = opponentMove.length === 5 ? opponentMove[4] : undefined;
-      
       setTimeout(() => {
-        game.move({ from, to, promotion: promo });
+        // Разыгрываем вводный ход соперника moves[0]
+        const oppMove = puzzleData.moves[0];
+        const f = oppMove.substring(0, 2);
+        const t = oppMove.substring(2, 4);
+        const promo = oppMove.length === 5 ? oppMove[4] : undefined;
+
+        game.move({ from: f, to: t, promotion: promo });
         board.position(game.fen());
         currentMoveIndex = 1;
-        updateTurnText();
+        lastMoveSquares = [f, t];
+        
         attachSquareClicks();
-      }, 350);
+        renderHighlights();
+        updateTurnText();
+      }, 300);
     }
 
     function attachSquareClicks() {
       $('#board .square-55d63').off('click').on('click', function(e) {
         e.stopPropagation();
         const square = $(this).attr('data-square');
-        if (square) {
-          handleSquareClick(square);
-        }
+        if (square) handleSquareClick(square);
       });
-    }
-
-    function reapplyHighlights() {
-      clearHighlights();
-      if (selectedSquare) $(`#board .square-${selectedSquare}`).addClass('square-selected');
-      if (hintSquare) $(`#board .square-${hintSquare}`).addClass('square-hint');
     }
 
     function handleSquareClick(square) {
       if (!isPuzzleActive && !isAnalysisMode) return;
 
       const piece = game.get(square);
-      const isMyPiece = piece && piece.color === (playerColor === 'white' ? 'w' : 'b');
+      const myColorCode = playerColor === 'white' ? 'w' : 'b';
+      const isMyPiece = piece && (isAnalysisMode ? piece.color === game.turn() : piece.color === myColorCode);
 
-      // Клик 1: подсвечиваем свою фигуру
       if (!selectedSquare) {
         if (isMyPiece) {
           selectedSquare = square;
-          reapplyHighlights();
+          renderHighlights();
           haptic('light');
         }
         return;
       }
 
-      // Повторный клик на ту же фигуру -> отмена выбора
       if (selectedSquare === square) {
         selectedSquare = null;
-        reapplyHighlights();
+        renderHighlights();
         haptic('light');
         return;
       }
 
-      // Клик на другую свою фигуру -> переключаем подстветку
       if (isMyPiece) {
         selectedSquare = square;
-        reapplyHighlights();
+        renderHighlights();
         haptic('light');
         return;
       }
 
-      // Клик на клетку назначения -> пробуем походить
       const from = selectedSquare;
       const to = square;
       selectedSquare = null;
-      reapplyHighlights();
+      renderHighlights();
       processPlayerMove(from, to);
     }
 
@@ -562,15 +574,12 @@
       if (game.game_over()) return false;
 
       if (isPuzzleActive) {
-        const expectedTurn = playerColor === 'white' ? 'w' : 'b';
-        if (game.turn() !== expectedTurn) return false;
-        if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
-            (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
-          return false;
-        }
+        const myColorCode = playerColor === 'white' ? 'w' : 'b';
+        if (game.turn() !== myColorCode) return false;
+        if (piece[0] !== myColorCode) return false;
       }
       selectedSquare = source;
-      reapplyHighlights();
+      renderHighlights();
     }
 
     function onDrop(source, target) {
@@ -579,7 +588,7 @@
 
       const res = processPlayerMove(source, target);
       selectedSquare = null;
-      reapplyHighlights();
+      renderHighlights();
       return res;
     }
 
@@ -587,55 +596,62 @@
       if (isAnalysisMode) {
         const move = game.move({ from: source, to: target, promotion: 'q' });
         if (move === null) return 'snapback';
+        lastMoveSquares = [source, target];
         haptic('light');
         board.position(game.fen());
         attachSquareClicks();
+        renderHighlights();
         return true;
       }
 
       const expectedMove = puzzleData.moves[currentMoveIndex];
       const expectedFrom = expectedMove.substring(0, 2);
       const expectedTo = expectedMove.substring(2, 4);
+      const expectedPromo = expectedMove.length === 5 ? expectedMove[4] : 'q';
 
       if (source === expectedFrom && target === expectedTo) {
-        // Успешный ход
-        game.move({ from: source, to: target, promotion: 'q' });
+        // Верный ход игрока
+        game.move({ from: source, to: target, promotion: expectedPromo });
         board.position(game.fen());
-        attachSquareClicks();
         currentMoveIndex++;
-        hintSquare = null; // сбрасываем подсказку при верном ходе
-        reapplyHighlights();
+        hintSquares = [];
+        lastMoveSquares = [source, target];
+        attachSquareClicks();
+        renderHighlights();
         haptic('light');
 
         if (currentMoveIndex >= puzzleData.moves.length) {
-          // ЗАДАЧА УСПЕШНО РЕШЕНА
+          // ЗАДАЧА ПОЛНОСТЬЮ РЕШЕНА!
           isPuzzleActive = false;
+          solvedIds.add(puzzleData.id);
           userRating += 10;
           userStreak += 1;
           saveUserData();
           updateUI();
+          updateTurnText();
           haptic('success');
 
-          // Показываем плашку победы и подсвечиваем кнопку "Следующая задача"
           document.getElementById('winBanner').classList.remove('hidden');
           const statusEl = document.getElementById('status');
           statusEl.innerText = i18n[currentLang].correct;
           statusEl.className = "status-box status-success";
 
-          const nextBtn = document.getElementById('btn-next');
-          nextBtn.classList.add('btn-success');
+          document.getElementById('btn-next').classList.add('btn-success');
           document.getElementById('btn-analysis').classList.remove('hidden');
         } else {
-          // Ответ противника
+          // Ответный ход соперника
           setTimeout(() => {
             const nextMove = puzzleData.moves[currentMoveIndex];
             const f = nextMove.substring(0, 2);
             const t = nextMove.substring(2, 4);
-            game.move({ from: f, to: t, promotion: 'q' });
+            const p = nextMove.length === 5 ? nextMove[4] : 'q';
+            game.move({ from: f, to: t, promotion: p });
             board.position(game.fen());
-            attachSquareClicks();
+            lastMoveSquares = [f, t];
             currentMoveIndex++;
-          }, 350);
+            attachSquareClicks();
+            renderHighlights();
+          }, 300);
         }
         return true;
       } else {
@@ -655,6 +671,7 @@
         }
         board.position(game.fen());
         attachSquareClicks();
+        renderHighlights();
         return 'snapback';
       }
     }
@@ -662,28 +679,27 @@
     function onSnapEnd() {
       board.position(game.fen());
       attachSquareClicks();
+      renderHighlights();
     }
 
-    // Независимая кнопка подсказки
     function getHint() {
       if (!isPuzzleActive || !puzzleData) return;
       const expectedMove = puzzleData.moves[currentMoveIndex];
-      hintSquare = expectedMove.substring(0, 2);
-      reapplyHighlights();
-      document.getElementById('status').innerText = `${i18n[currentLang].hintMsg} ${hintSquare.toUpperCase()}`;
+      const from = expectedMove.substring(0, 2);
+      hintSquares = [from];
+      renderHighlights();
+      document.getElementById('status').innerText = `${i18n[currentLang].hintMsg} ${from.toUpperCase()}`;
       haptic('light');
     }
 
     function showSolution() {
-      if (!puzzleData || !isPuzzleActive) return;
+      if (!isPuzzleActive || !puzzleData) return;
       const expectedMove = puzzleData.moves[currentMoveIndex];
       const from = expectedMove.substring(0, 2);
       const to = expectedMove.substring(2, 4);
       
-      clearHighlights();
-      $(`#board .square-${from}`).addClass('square-hint');
-      $(`#board .square-${to}`).addClass('square-hint');
-
+      hintSquares = [from, to];
+      renderHighlights();
       document.getElementById('status').innerText = i18n[currentLang].solutionMsg;
       haptic('light');
     }
@@ -696,7 +712,7 @@
       haptic('light');
     }
 
-    window.onresize = () => { if (board) board.resize(); attachSquareClicks(); };
+    window.onresize = () => { if (board) board.resize(); attachSquareClicks(); renderHighlights(); };
   </script>
 </body>
 </html>
